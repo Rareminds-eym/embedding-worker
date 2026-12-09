@@ -7,7 +7,8 @@ export interface Env {
   OPENROUTER_API_KEY: string;
   ALLOWED_ORIGINS: string;
   ENVIRONMENT: string;
-  AI: Ai;
+  /** Available in the online profile; absent from local-only startup. */
+  AI?: Ai;
   /** AI Gateway ID routing OpenRouter traffic (observability/rate limits). */
   AI_GATEWAY_ID?: string;
   /** Cloudflare API token for gateway auth (cf-aig-authorization). Omit when gateway auth is off. */

@@ -24,6 +24,7 @@ import {
   WorkerError,
 } from './types';
 import { embedTextCore } from './handlers/text';
+import { embedTextsCore } from './handlers/batch-text';
 import { embedImageCore } from './handlers/image';
 import { embedDocCore, type DocMetadata } from './handlers/doc';
 
@@ -79,6 +80,9 @@ function toRpcError(err: unknown): Error {
 }
 
 export class EmbeddingService extends WorkerEntrypoint<Env> {
+  async embedTexts(input: unknown) {
+    try { return await embedTextsCore(input,this.env); } catch (err) { throw toRpcError(err); }
+  }
   /**
    * Generate a single text embedding.
    *

@@ -1,0 +1,28 @@
+# Local-only profile: starts without a Cloudflare remote proxy session.
+# Document conversion requires the online profile; text/image provider calls
+# still require network access and configured provider credentials when invoked.
+name = "embedding-api"
+main = "src/index.ts"
+compatibility_date = "2025-03-20"
+compatibility_flags = ["nodejs_compat"]
+
+[dev]
+port = 9004
+inspector_port = 19230
+
+[observability]
+enabled = true
+
+[vars]
+ENVIRONMENT = "local"
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8788,http://127.0.0.1:5173,http://127.0.0.1:8788"
+
+[[kv_namespaces]]
+binding = "EMBEDDING_KV"
+id = "REPLACE_WITH_LOCAL_KV_ID"
+preview_id = "REPLACE_WITH_LOCAL_KV_ID"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }

@@ -182,6 +182,14 @@ export async function embedDocCore(
 
 
 
+  if (!env.AI) {
+    throw new WorkerError(
+      'Document conversion requires Workers AI. Start the online development profile with Cloudflare connectivity.',
+      ERROR_CODES.INTERNAL_ERROR,
+      503
+    );
+  }
+
   const blob = new Blob([binaryData], { type: mimeType });
   let conversionResult: { name: string; format: string; data?: string; error?: string } | undefined;
 
