@@ -13,6 +13,14 @@ import {
 
 const OPENROUTER_API_BASE = 'https://openrouter.ai/api/v1';
 const OPENROUTER_MODEL = 'google/gemini-embedding-2-preview';
+// Google-native response names identify the same requested preview model.
+// Do not include the stable Embedding 2 or Embedding 001: equal dimensions
+// alone do not establish a compatible vector space.
+const EMBEDDING_RESPONSE_MODELS = new Set([
+  OPENROUTER_MODEL,
+  'gemini-embedding-2-preview',
+  'models/gemini-embedding-2-preview',
+]);
 export const OPENROUTER_TIMEOUT_MS = 30_000;
 const OPENROUTER_OUTPUT_DIM = 1536;
 const PROVIDER_ERROR_PREVIEW = 200;
@@ -255,7 +263,10 @@ async function callOpenRouterEmbeddings(
       if (!isOpenRouterEmbeddingsResponse(json)) {
         throw new ProviderError(`${endpointLabel} returned invalid response`, 502);
       }
-      if (json.model !== OPENROUTER_MODEL) {
+      if (!EMBEDDING_RESPONSE_MODELS.has(json.model)) {
+        console.error(JSON.stringify({ event: 'provider.embedding_model_mismatch', endpoint: endpointLabel,
+          expected_model: OPENROUTER_MODEL,
+          actual_model: typeof json.model === 'string' ? json.model.slice(0, 160) : null }));
         throw new ProviderError(`${endpointLabel} returned an incompatible embedding model`, 502);
       }
       const sortedData = [...json.data].sort((a, b) => a.index - b.index);
@@ -267,7 +278,7 @@ async function callOpenRouterEmbeddings(
         !item.embedding.some(value => value !== 0))) {
         throw new ProviderError(`${endpointLabel} returned invalid embedding vectors`, 502);
       }
-      return { embeddings: sortedData.map(item => item.embedding), model: json.model };
+      return { embeddings: sortedData.map(item => item.embedding), model: OPENROUTER_MODEL };
     },
     { endpoint: endpointLabel, callerId },
     policy,
