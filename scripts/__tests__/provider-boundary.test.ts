@@ -16,7 +16,7 @@ function sourceFiles(directory: string): string[] {
 }
 
 test('embedding provider source has no application database or index dispatcher capability', () => {
-  const forbidden = /SUPABASE_(?:URL|SERVICE_ROLE_KEY)|JOB_INDEX_COORDINATOR|JobIndexCoordinator|kickJobIndexing|\/rest\/v1\/(?:rpc|[a-z_]+)|@supabase\/|\b(?:postgres|pg|mysql2?|@neondatabase\/serverless)\b|\b(?:claim_job_index|finish_job_index_batch|reconcile_job_index)\b/i;
+  const forbidden = /SUPABASE_(?:URL|SERVICE_ROLE_KEY|SECRET_KEY|PUBLISHABLE_KEY|ANON_KEY)|JOB_INDEX_COORDINATOR|JobIndexCoordinator|kickJobIndexing|\/rest\/v1\/(?:rpc|[a-z_]+)|@supabase\/|\b(?:postgres|pg|mysql2?|@neondatabase\/serverless)\b|\b(?:claim_job_index|finish_job_index_batch|reconcile_job_index)\b/i;
   for (const path of sourceFiles(join(root, 'src'))) {
     assert.doesNotMatch(readFileSync(path, 'utf8'), forbidden, `${path} crosses the provider boundary`);
   }
@@ -25,7 +25,7 @@ test('embedding provider source has no application database or index dispatcher 
 for (const env of [undefined, 'dev', 'qa', 'staging', 'production']) {
   test(`${env ?? 'local'} provider configuration has no database or indexing dispatcher binding`, () => {
     const parsed = unstable_readConfig({ config, ...(env ? { env } : {}) }, { hideWarnings: true });
-    assert.doesNotMatch(JSON.stringify(parsed.vars), /SUPABASE_(?:URL|SERVICE_ROLE_KEY)|JOB_INDEX_COORDINATOR/i);
+    assert.doesNotMatch(JSON.stringify(parsed.vars), /SUPABASE_(?:URL|SERVICE_ROLE_KEY|SECRET_KEY|PUBLISHABLE_KEY|ANON_KEY)|JOB_INDEX_COORDINATOR/i);
     assert.equal(parsed.durable_objects?.bindings?.length || 0, 0);
     assert.equal(parsed.d1_databases?.length || 0, 0);
     assert.equal(parsed.hyperdrive?.length || 0, 0);
